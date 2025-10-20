@@ -133,15 +133,13 @@ class Changelog:
             "url": issue.web_url,
         }
 
-    def _format_merge_request(
-        self, merge_request: ProjectMergeRequest
-    ) -> Dict[str, object]:
+    def _format_merge_request(self, merge_request: ProjectMergeRequest) -> Dict[
+        str, object]:
         """Format a pull request for the template."""
         return {
             "author": self._format_user(merge_request.author),
             "description": merge_request.description,
             "labels": merge_request.labels,
-            "merger": self._format_user(merge_request.merged_by),
             "number": merge_request.get_id(),
             "title": merge_request.title,
             "url": merge_request.web_url,
