@@ -189,7 +189,8 @@ class Changelog:
 
     def _render(self, data: Dict[str, object]) -> str:
         """Render the template."""
-        return TEMPLATE.render(data).strip()
+        """TODO: Implement this function"""
+        pass
 
     def get(self, version: str, sha: str) -> str:
         """Get the changelog for a specific version."""
