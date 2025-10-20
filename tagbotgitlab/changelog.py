@@ -124,14 +124,8 @@ class Changelog:
 
     def _format_issue(self, issue: ProjectIssue) -> Dict[str, object]:
         """Format an issue for the template."""
-        return {
-            "author": self._format_user(issue.author),
-            "description": issue.description,
-            "labels": issue.labels,
-            "number": issue.get_id(),
-            "title": issue.title,
-            "url": issue.web_url,
-        }
+        """TODO: Implement this function"""
+        pass
 
     def _format_merge_request(
         self, merge_request: ProjectMergeRequest
