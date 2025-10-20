@@ -115,11 +115,11 @@ class Changelog:
         """Format a user for the template."""
         if user is None:
             return None
-
+    
         return {
-            "name": user["name"],
-            "url": user["web_url"],
-            "username": user["username"],
+            "name": user.get("name"),
+            "username": user.get("username"),
+            "url": user.get("web_url"),
         }
 
     def _format_issue(self, issue: ProjectIssue) -> Dict[str, object]:
