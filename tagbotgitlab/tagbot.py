@@ -38,21 +38,14 @@ def handler(evt, _ctx):
 
 def handle_event(payload):
     """Handle a GitLab event."""
-    # MR event payload format :
-    # https://docs.gitlab.com/ee/user/project/integrations/webhooks.html#merge-request-events
-    print("Payload:", json.dumps(payload, indent=2))
-    author_id = get_in(payload, "object_attributes", "author_id")
-    if author_id != registrator:
-        return f"MR not created by Registrator, MR created by author_id: {author_id}"
-    object_kind = payload.get("object_kind")
-    if object_kind != "merge_request":
-        return f"Not an MR event, Skipping event: {object_kind}"
-    a = get_in(payload, "object_attributes", "action")
-    if a == "open":
+    action = get_in(payload, "object_attributes", "action")
+    
+    if action == "open":
         return handle_open(payload)
-    if a == "merge":
+    elif action == "merge":
         return handle_merge(payload)
-    return f"Skipping event, irrelevent or missing action: {a}"
+    else:
+        return f"Ignoring event with action: {action}"
 
 
 def handle_open(payload):
