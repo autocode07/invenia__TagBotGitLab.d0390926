@@ -57,23 +57,8 @@ def handle_event(payload):
 
 def handle_open(payload):
     """Handle a merge request open event."""
-    if not merge:
-        return "Automatic merging is disabled"
-    if get_in(payload, "changes", "iid", "previous") is not None:
-        return "Not a new MR"
-    p_id = get_in(payload, "object_attributes", "source_project_id")
-    p = client.projects.get(p_id, lazy=True)
-    mr_id = get_in(payload, "changes", "iid", "current")
-    mr = p.mergerequests.get(mr_id, lazy=True)
-    print("Approving MR")
-    mr.approve()
-    # Add printing the MR state to assist in debugging cases where the mr.merge() below
-    # returns an error
-    mr = p.mergerequests.get(mr_id, lazy=False)
-    print(mr)
-    print("Merging MR")
-    mr.merge(merge_when_pipeline_succeeds=True, should_remove_source_branch=True)
-    return "Approved and merged."
+    """TODO: Implement this function"""
+    pass
 
 
 def handle_merge(payload):
