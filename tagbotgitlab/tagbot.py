@@ -24,16 +24,36 @@ client = gitlab.Gitlab(
 def handler(evt, _ctx):
     """Lambda entrypoint."""
     try:
-        if get_in(evt, "headers", "X-Gitlab-Token") != token:
-            status, msg = 403, "Invalid token"
-        else:
-            status, msg = 200, handle_event(json.loads(evt.get("body", "{}")))
-    except Exception:
-        traceback.print_exc()
-        status, msg = 500, "Runtime error"
-    level = "INFO" if status == 200 else "ERROR"
-    print(f"STATUS : {status}\n{level} : {msg}")
-    return {"statusCode": status, "body": msg or "No error"}
+        # Extract headers and body from the Lambda event
+        headers = evt.get("headers", {})
+        body = evt.get("body", "")
+        
+        # Validate webhook token
+        webhook_token = headers.get("X-Gitlab-Token") or headers.get("x-gitlab-token")
+        if webhook_token != token:
+            return {
+                "statusCode": 401,
+                "body": json.dumps({"error": "Invalid webhook token"})
+            }
+        
+        # Parse the JSON payload
+        payload = json.loads(body)
+        
+        # Handle the GitLab event
+        result = handle_event(payload)
+        
+        return {
+            "statusCode": 200,
+            "body": json.dumps({"message": result})
+        }
+        
+    except Exception as e:
+        print(f"Error processing webhook: {str(e)}")
+        print(traceback.format_exc())
+        return {
+            "statusCode": 500,
+            "body": json.dumps({"error": f"Internal server error: {str(e)}"})
+        }
 
 
 def handle_event(payload):
