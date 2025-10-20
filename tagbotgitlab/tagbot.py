@@ -78,32 +78,21 @@ def handle_open(payload):
 
 def handle_merge(payload):
     """Handle a merge request merge event."""
-    # just check the action again for completeness
-    action = get_in(payload, "object_attributes", "action")
-    if action != "merge":
-        return f"Skipping event, not a merge action. action: {action}"
-    state = get_in(payload, "object_attributes", "state")
-    if state != "merged":
-        return f"Skipping event, not a merged state. state: {state}"
-    target = get_in(payload, "object_attributes", "target_branch")
-    default = get_in(payload, "object_attributes", "target", "default_branch")
-    if target != default:
-        return "Target branch is not the default"
-    body = get_in(payload, "object_attributes", "description", default="")
-    print(f"MR body:\n{body}")
-    repo, version, commit, err = parse_body(body)
-    if err:
-        raise Exception("Parsing MR description failed. " + err)
-    p = client.projects.get(repo, lazy=True)
-
-    print(f"Creating tag {version} for {repo} at {commit}")
-    tag = p.tags.create({"tag_name": version, "ref": commit})
-
-    changelog = Changelog(p)
-    release_notes = changelog.get(version, commit)
-    tag.set_release_description(release_notes)
-
-    return f"Created tag {version} for {repo} at {commit}"
+    # Get the MR description/body
+    description = get_in(payload, "object_attributes", "description", default="")
+    
+    # Parse the body to extract repo, version, and commit
+    repo, version, commit, error = parse_body(description)
+    if error:
+        return f"Failed to parse MR body: {error}"
+    
+    # Update the changelog
+    try:
+        changelog = Changelog()
+        changelog.update(repo, version, commit)
+        return f"Updated changelog for {repo} {version}"
+    except Exception as e:
+        return f"Failed to update changelog: {str(e)}"
 
 
 def parse_body(body):
